@@ -1,0 +1,32 @@
+augment: true
+aux_weight: 0.1
+batch_size: 32
+data:
+  synth:
+    clips_per_class: 20
+    seed: 7
+device: cpu
+ema: true
+ema_decay: 0.995
+epochs: 12
+frontend:
+  f_min: 50
+  frames: 100
+  freq_mask: 8
+  hop_length: 160
+  n_fft: 512
+  n_mels: 64
+  normalize: per_window
+  sample_rate: 16000
+  time_mask: 12
+  win_length: 400
+grad_clip: 5.0
+label_smoothing: 0.05
+lr: 0.003
+model: mlinzi_m
+name: teacher_synth
+num_workers: 0
+run_dir: runs
+seed: 0
+warmup_epochs: 1
+weight_decay: 0.0001

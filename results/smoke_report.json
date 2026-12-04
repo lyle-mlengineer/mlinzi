@@ -1,0 +1,166 @@
+{
+  "synthetic_run": true,
+  "note": "All numbers here come from synthetic audio and verify the pipeline only.",
+  "teacher": {
+    "model": "mlinzi_m",
+    "params": 1560922,
+    "test": {
+      "mAP": 0.5873153232278058,
+      "macro_f1": 0.3541847099276035,
+      "best_f1": 0.552186583585053,
+      "best_threshold": 0.2
+    },
+    "best": {
+      "epoch": 11,
+      "mAP": 0.6029968926000036,
+      "macro_f1": 0.41001974648546885,
+      "best_f1": 0.5459262653987956,
+      "best_threshold": 0.25
+    }
+  },
+  "student_distilled": {
+    "model": "mlinzi_s",
+    "params": 368434,
+    "test": {
+      "mAP": 0.6321712031125403,
+      "macro_f1": 0.35891331323891684,
+      "best_f1": 0.5693942021407511,
+      "best_threshold": 0.25
+    },
+    "best": {
+      "epoch": 15,
+      "mAP": 0.6448744079994795,
+      "macro_f1": 0.3060076348017769,
+      "best_f1": 0.5584169109676946,
+      "best_threshold": 0.25
+    }
+  },
+  "student_scratch": {
+    "model": "mlinzi_s",
+    "params": 368434,
+    "test": {
+      "mAP": 0.6624800799524276,
+      "macro_f1": 0.33207915131296517,
+      "best_f1": 0.5954106107384488,
+      "best_threshold": 0.25
+    },
+    "best": {
+      "epoch": 15,
+      "mAP": 0.6621885783494117,
+      "macro_f1": 0.36667475100612773,
+      "best_f1": 0.5950985694630747,
+      "best_threshold": 0.25
+    }
+  },
+  "kd_gain_mAP": -0.030308876839887366,
+  "deploy": {
+    "params": 368434,
+    "macs_per_window": 25702016,
+    "window_seconds": 1.0,
+    "torchscript_bytes": 1758566,
+    "torchscript_latency": {
+      "latency_ms_per_window": 7.467476666666546
+    },
+    "int8_scope": "linear+conv",
+    "int8_bytes": 1334843,
+    "int8_latency": {
+      "latency_ms_per_window": 9.675970000000689
+    },
+    "onnx": "skipped: No module named 'onnxscript'",
+    "realtime_factor": 0.007467476666666546
+  },
+  "policy_sim": {
+    "none": {
+      "residual_activity": 0.26332118055555565,
+      "residual_activity_std": 0.05209725540202112,
+      "damage": 7583.65,
+      "damage_std": 1500.4009555782081,
+      "plays": 0.0,
+      "plays_std": 0.0,
+      "verified": 0.0,
+      "wasted_plays": 0.0,
+      "wasted_frac": 0.0,
+      "efficacy": 0.0,
+      "final_habituation": 0.6775,
+      "damage_reduction_vs_none": 0.0
+    },
+    "timer": {
+      "residual_activity": 0.25521701388888896,
+      "residual_activity_std": 0.05090716153602458,
+      "damage": 7350.25,
+      "damage_std": 1466.1262522375077,
+      "plays": 95.0,
+      "plays_std": 0.0,
+      "verified": 0.0,
+      "wasted_plays": 70.45,
+      "wasted_frac": 0.741578947368421,
+      "efficacy": 0.0,
+      "final_habituation": 0.4875000000000001,
+      "damage_reduction_vs_none": 0.03077673679560633
+    },
+    "trigger": {
+      "residual_activity": 0.01415625,
+      "residual_activity_std": 0.003995939477889622,
+      "damage": 407.7,
+      "damage_std": 115.08305696322114,
+      "plays": 681.4,
+      "plays_std": 102.84570968202806,
+      "verified": 0.0,
+      "wasted_plays": 333.25,
+      "wasted_frac": 0.49839423482709855,
+      "efficacy": 0.0,
+      "final_habituation": 0.4875000000000001,
+      "damage_reduction_vs_none": 0.9462396075768265
+    },
+    "closed": {
+      "residual_activity": 0.01145138888888889,
+      "residual_activity_std": 0.015116420635835263,
+      "damage": 329.8,
+      "damage_std": 435.35291431205553,
+      "plays": 15.45,
+      "plays_std": 6.0619716264594965,
+      "verified": 7.3,
+      "wasted_plays": 0.0,
+      "wasted_frac": 0.0,
+      "efficacy": 0.5116384652854064,
+      "final_habituation": 0.5816973272878714,
+      "damage_reduction_vs_none": 0.9565117061045803
+    },
+    "closed-no_verification": {
+      "residual_activity": 0.02477256944444444,
+      "residual_activity_std": 0.03230506269888628,
+      "damage": 713.45,
+      "damage_std": 930.3858057279249,
+      "plays": 17.6,
+      "plays_std": 8.55219270129012,
+      "verified": 6.85,
+      "wasted_plays": 0.0,
+      "wasted_frac": 0.0,
+      "efficacy": 0.4633932219214477,
+      "final_habituation": 0.5774175139452882,
+      "damage_reduction_vs_none": 0.9059226098250842
+    },
+    "closed-no_schedule": {
+      "residual_activity": 0.062050347222222225,
+      "residual_activity_std": 0.0723568510780502,
+      "damage": 1787.05,
+      "damage_std": 2083.8773110478455,
+      "plays": 24.1,
+      "plays_std": 12.754999019992121,
+      "verified": 5.95,
+      "wasted_plays": 0.0,
+      "wasted_frac": 0.0,
+      "efficacy": 0.35586058522300784,
+      "final_habituation": 0.5021133126908027,
+      "damage_reduction_vs_none": 0.7643548950703157
+    }
+  },
+  "figures": [
+    "assets\\fig_training_curves.png",
+    "assets\\fig_per_class_ap.png",
+    "assets\\fig_calibration.png",
+    "assets\\fig_architecture.png",
+    "assets\\fig_policy_sim.png",
+    "assets\\fig_deployment.png"
+  ]
+}

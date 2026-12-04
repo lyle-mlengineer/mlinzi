@@ -1,0 +1,38 @@
+# Distillation teacher for the synthetic smoke run (2.9 M params vs 0.6 M student).
+# On a real corpus this would be an AudioSet/AudioSet-strong pretrained model
+# (PANNs CNN14, AST or Perch); see docs/architecture.md for the recipe.
+name: teacher_synth
+seed: 0
+device: cpu
+
+frontend:
+  sample_rate: 16000
+  n_fft: 512
+  hop_length: 160
+  win_length: 400
+  n_mels: 64
+  f_min: 50
+  frames: 100
+  normalize: per_window
+  time_mask: 12
+  freq_mask: 8
+
+data:
+  synth:
+    clips_per_class: 20
+    seed: 7
+
+model: mlinzi_m
+epochs: 12
+batch_size: 32
+lr: 0.003
+weight_decay: 0.0001
+warmup_epochs: 1
+label_smoothing: 0.05
+aux_weight: 0.1
+ema: true
+ema_decay: 0.995
+augment: true
+grad_clip: 5.0
+num_workers: 0
+run_dir: runs

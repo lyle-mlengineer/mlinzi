@@ -1,0 +1,40 @@
+# Mlinzi student - synthetic smoke run (verifies the whole pipeline in minutes)
+name: mlinzi_s_synth
+seed: 0
+device: cpu
+
+frontend:
+  sample_rate: 16000
+  n_fft: 512
+  hop_length: 160
+  win_length: 400
+  n_mels: 64
+  f_min: 50
+  frames: 100
+  normalize: per_window
+  time_mask: 12
+  freq_mask: 8
+
+data:
+  synth:
+    clips_per_class: 25
+    seed: 7
+    multi_label_p: 0.15
+    background_p: 0.35
+    snr_db: [0, 25]
+
+model: mlinzi_s
+epochs: 16
+batch_size: 32
+lr: 0.003
+weight_decay: 0.0001
+warmup_epochs: 1
+label_smoothing: 0.05
+aux_weight: 0.1
+ema: true
+ema_decay: 0.99
+augment: true
+mixup_alpha: 0.0
+grad_clip: 5.0
+num_workers: 0
+run_dir: runs

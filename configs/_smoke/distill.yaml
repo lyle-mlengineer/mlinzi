@@ -1,0 +1,42 @@
+augment: true
+aux_weight: 0.1
+batch_size: 32
+data:
+  synth:
+    background_p: 0.35
+    clips_per_class: 25
+    multi_label_p: 0.15
+    seed: 7
+    snr_db:
+    - 0
+    - 25
+device: cpu
+distill:
+  kd_weight: 0.7
+  teacher_checkpoint: runs/teacher_synth/best.pt
+  teacher_model: mlinzi_m
+  temperature: 2.0
+ema: true
+ema_decay: 0.99
+epochs: 16
+frontend:
+  f_min: 50
+  frames: 100
+  freq_mask: 8
+  hop_length: 160
+  n_fft: 512
+  n_mels: 64
+  normalize: per_window
+  sample_rate: 16000
+  time_mask: 12
+  win_length: 400
+grad_clip: 5.0
+label_smoothing: 0.05
+lr: 0.003
+model: mlinzi_s
+name: mlinzi_s_distill
+num_workers: 0
+run_dir: runs
+seed: 0
+warmup_epochs: 1
+weight_decay: 0.0001

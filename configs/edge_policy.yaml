@@ -1,0 +1,15 @@
+# Deployment policy (see src/mlinzi/policy.py and docs/deployment.md)
+threshold: 0.55
+confirm_frames: 3          # 3 x 100 ms windows above threshold before acting
+cooldown_s: 20.0
+verify_window_s: 8.0
+verify_drop: 0.5
+min_snr_db: 3.0
+quiet_hours: [23.0, 6.0]
+quiet_hours_enabled: false
+max_plays_per_hour: 12
+max_plays_per_night: 60
+escalate_after_failures: 2
+deescalate_after_successes: 3
+verification_enabled: true
+scheduling: least_used

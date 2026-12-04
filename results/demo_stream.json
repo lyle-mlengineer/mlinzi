@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "detector": "trained",
+    "windows": 240,
+    "windows_with_pest": 58,
+    "mean_score_present": 0.47060253342677805,
+    "mean_score_absent": 0.04603586162716805,
+    "actions": 4,
+    "plays_per_hour": 60.0,
+    "verified": 0,
+    "efficacy": 0.0,
+    "suppressed_by_gate": {
+      "cooldown": 44
+    }
+  },
+  "actions": [
+    {
+      "t": 108.0,
+      "stimulus": "vervet_leopard_alarm",
+      "tier": 1,
+      "score": 0.37368670105934143
+    },
+    {
+      "t": 128.0,
+      "stimulus": "snake_hiss",
+      "tier": 1,
+      "score": 0.481824666261673
+    },
+    {
+      "t": 219.0,
+      "stimulus": "leopard_growl",
+      "tier": 2,
+      "score": 0.3974565267562866
+    },
+    {
+      "t": 239.0,
+      "stimulus": "crowned_eagle_cry",
+      "tier": 2,
+      "score": 0.448843389749527
+    }
+  ],
+  "stimulus_usage": {
+    "monkey/vervet_leopard_alarm": 1,
+    "monkey/snake_hiss": 1,
+    "monkey/leopard_growl": 1,
+    "monkey/crowned_eagle_cry": 1
+  }
+}

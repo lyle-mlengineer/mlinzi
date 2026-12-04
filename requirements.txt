@@ -1,0 +1,12 @@
+# Mlinzi core requirements (CPU is enough for training the edge model)
+torch>=2.2
+numpy>=1.24
+soundfile>=0.12
+PyYAML>=6.0
+pandas>=2.0
+matplotlib>=3.7
+
+# Optional extras
+#   pip install onnx onnxruntime        # ONNX export / latency benchmarking
+#   pip install python-pptx             # rebuild slides/mlinzi_deck.pptx
+#   pip install scikit-learn            # only used by external notebooks, not by src/

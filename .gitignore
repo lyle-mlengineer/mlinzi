@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Mlinzi -------------------------------------------------------------
+runs/
+deploy/
+logs/
+data/raw/
+data/manifests/
+*.pt
+*.onnx
+~$*.pptx

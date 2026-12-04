@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlinzi"
+version = "0.1.0"
+description = "An always-on bioacoustic guardian: multi-label pest detection plus a closed-loop, self-verifying acoustic deterrent."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Lyle" }]
+dependencies = ["torch>=2.2", "numpy>=1.24", "soundfile>=0.12", "PyYAML>=6.0", "matplotlib>=3.7"]
+
+[project.optional-dependencies]
+export = ["onnx", "onnxruntime"]
+dev = ["pytest>=8", "pandas>=2.0", "python-pptx>=0.6"]
+
+[project.scripts]
+mlinzi-train = "mlinzi.train:main"
+mlinzi-evaluate = "mlinzi.evaluate:main"
+mlinzi-export = "mlinzi.export:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]

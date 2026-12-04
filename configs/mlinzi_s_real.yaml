@@ -1,0 +1,46 @@
+# Real-data configuration: fused public corpora -> manifest CSV.
+# See docs/datasets.md and scripts/prepare_manifest.py.
+name: mlinzi_s_fused
+seed: 1
+device: cuda
+
+frontend:
+  sample_rate: 32000      # birds/insects need the 8-16 kHz band
+  n_fft: 1024
+  hop_length: 320         # 10 ms
+  win_length: 800         # 25 ms
+  n_mels: 64
+  f_min: 50
+  f_max: 16000
+  frames: 200             # 2.0 s of context
+  normalize: per_window
+  time_mask: 24
+  freq_mask: 8
+
+data:
+  manifest: data/manifests/fused.csv
+  root: data/audio
+  max_clips: null
+
+model: mlinzi_m
+distill:
+  teacher_checkpoint: runs/teacher_fused/best.pt
+  teacher_model: mlinzi_l
+  kd_weight: 0.5
+  temperature: 2.0
+
+epochs: 40
+batch_size: 64
+lr: 0.001
+weight_decay: 0.0001
+warmup_epochs: 3
+focal_gamma: 2.0         # asymmetric focal loss for the negative-dominant labels
+label_smoothing: 0.05
+aux_weight: 0.1
+ema: true
+ema_decay: 0.999
+augment: true
+mixup_alpha: 0.2
+grad_clip: 5.0
+num_workers: 8
+run_dir: runs

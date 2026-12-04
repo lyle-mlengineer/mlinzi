@@ -1,0 +1,32 @@
+{
+  "params": 368434,
+  "macs_per_window": 25702016,
+  "window_seconds": 1.0,
+  "classes": [
+    "monkey",
+    "baboon",
+    "ape",
+    "rodent",
+    "bird_flock",
+    "wild_pig",
+    "elephant",
+    "insect_swarm",
+    "livestock",
+    "dog",
+    "human",
+    "frog",
+    "weather",
+    "engine"
+  ],
+  "torchscript_bytes": 1758566,
+  "torchscript_latency": {
+    "latency_ms_per_window": 7.467476666666546
+  },
+  "int8_scope": "linear+conv",
+  "int8_bytes": 1334843,
+  "int8_latency": {
+    "latency_ms_per_window": 9.675970000000689
+  },
+  "onnx": "skipped: No module named 'onnxscript'",
+  "realtime_factor": 0.007467476666666546
+}
