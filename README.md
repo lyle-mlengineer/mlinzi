@@ -9,7 +9,7 @@ worked** and updates what it plays next.
 > `mlinzi` — Swahili for *guardian*.
 >
 > **Status: v0.1, pipeline-verification release.** The detector, policy, export
-> path and evaluation battery are complete and tested (<!-- TEST_COUNT:START -->51<!-- TEST_COUNT:END --> tests). Every number in
+> path and evaluation battery are complete and tested (<!-- TEST_COUNT:START -->60<!-- TEST_COUNT:END --> tests). Every number in
 > this README is produced by `scripts/run_smoke.py` on a **bundled synthetic
 > corpus** — it verifies that the pipeline learns and measures correctly, *not*
 > field accuracy. `paper/mlinzi_paper.md` §7 defines the field study that
@@ -50,7 +50,7 @@ mic ── log-mel ── MlinziNet (14 sigmoids + SNR) ── policy ── spe
 ```bash
 pip install -r requirements.txt          # torch, numpy, soundfile, pyyaml, matplotlib
 
-python -m pytest tests -q                # <!-- TEST_COUNT:START -->51<!-- TEST_COUNT:END --> tests, ~20 s on a laptop
+python -m pytest tests -q                # <!-- TEST_COUNT:START -->60<!-- TEST_COUNT:END --> tests, ~20 s on a laptop
 python scripts/run_smoke.py              # teacher → distilled student → ablation
                                          # → eval → int8 export → policy sim → figures
 python scripts/run_policy_sim.py         # just the closed-loop experiment

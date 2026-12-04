@@ -56,6 +56,11 @@ ESC-50-master/audio/1-100032-A-0.wav,dog,train,esc50
 xeno/venvet/VEMON1.wav,monkey,val,site
 ```
 
+Folder-per-label accepts per-site and per-day sub-folders
+(`monkey/siteA/2026-03-02_night1.wav`): the class is the nearest ancestor folder
+that maps to the taxonomy, so nesting never renames the label. Add
+`--split-by site_day` to assign whole `(site, day)` groups to splits.
+
 ```bash
 # ESC-50 (unpacked distribution)
 python scripts/prepare_manifest.py --mode esc50 --input data/raw/ESC-50-master \

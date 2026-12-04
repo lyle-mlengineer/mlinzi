@@ -40,6 +40,7 @@ import importlib.util
 import json
 import sys
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
@@ -52,6 +53,8 @@ import yaml  # noqa: E402
 
 from mlinzi.audio import AUDIO_EXTENSIONS  # noqa: E402
 from mlinzi.labels import CLASS_NAMES, SAFETY_LIMITS, canonical_index  # noqa: E402
+
+UNDATED = "undated"
 
 PEST_CLASSES = [c for c in CLASS_NAMES if c not in ("livestock", "dog", "human", "frog",
                                                     "weather", "engine")]
@@ -82,6 +85,10 @@ do not contain the sounds that cause *your* false alarms.
 
 - 16 kHz or higher, mono preferred, WAV (44.1/48 kHz stereo is resampled).
 - 1-5 s per clip, one call per clip where possible; trim silence at the edges.
+- **Put a date in the file name** (`vervet_2026-03-02_night1_003.wav`) and, if
+  you have more than one plot, a per-site sub-folder (`monkey/siteA/...`). That
+  is what `--split-by site_day` needs to keep a whole night on one side of the
+  train/test line.
 - Night sessions are the ones that matter: record the same hours the device runs.
 - Keep whole nights or hours of site negatives too; they can be chopped later.
 
@@ -104,6 +111,7 @@ raising them. Log detections and verification outcomes, not audio, by default.
 
 
 # --------------------------------------------------------------------------- #
+@lru_cache(maxsize=1)
 def _prepare_manifest_module():
     """Import scripts/prepare_manifest.py so the split logic has exactly one home."""
     spec = importlib.util.spec_from_file_location(
@@ -111,6 +119,11 @@ def _prepare_manifest_module():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def canonical_site_day(path: Path, root: Path, site_fallback: str = "default"):
+    """(site, day) via prepare_manifest's parser, so one convention serves both CLIs."""
+    return _prepare_manifest_module().infer_site_day(path, root, site_fallback)
 
 
 def scaffold(root: Path) -> List[Path]:
@@ -145,11 +158,15 @@ def audit(root: Path, aliases: Dict[str, str] | None = None) -> dict:
     by_rate: Counter = Counter()
     files, total_s, broken = 0, 0.0, []
 
+    pm = _prepare_manifest_module()
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in AUDIO_EXTENSIONS:
             continue
         files += 1
-        folder = path.parent.name
+        # same folder resolution as the manifest builder: nearest mapping ancestor,
+        # so per-site/per-day sub-folders never rename the class
+        folder = pm.label_folder(path, root) or (
+            path.relative_to(root).parts[0] if path.is_relative_to(root) else path.parent.name)
         name = aliases.get(folder.lower(), folder)
         idx = canonical_index(name)
         if idx is None:
@@ -169,6 +186,13 @@ def audit(root: Path, aliases: Dict[str, str] | None = None) -> dict:
         if dur < 0.3:
             per_class[cls]["short"] += 1
 
+    groups: Counter = Counter()
+    undated = 0
+    for cls, v in per_class.items():
+        for raw in v["path"]:
+            site, day = canonical_site_day(Path(raw), root)
+            groups[f"{site}|{day}"] += 1
+            undated += day == UNDATED
     missing = [c for c in CLASS_NAMES if per_class[c]["clips"] == 0]
     return {
         "root": str(root),
@@ -181,12 +205,32 @@ def audit(root: Path, aliases: Dict[str, str] | None = None) -> dict:
                           "paths": v["path"]}
                       for c, v in per_class.items()},
         "missing_classes": missing,
+        "groups": dict(groups.most_common()),
+        "undated_clips": undated,
         "unmapped_folders": dict(unmapped.most_common()),
         "unreadable_files": broken,
     }
 
 
-def preflight_failures(report: dict, min_per_class: int) -> List[str]:
+def preflight_warnings(report: dict, split_by: str) -> List[str]:
+    """Non-fatal problems worth saying out loud before a run."""
+    warns = []
+    n = report["files"]
+    if split_by != "site_day":
+        if n and report["groups"] and len(report["groups"]) < 5:
+            warns.append(f"only {len(report['groups'])} (site, day) group(s): a clip-level split "
+                         f"will put clips from the same session on both sides of train/test — "
+                         f"consider --split-by site_day")
+        return warns
+    if report["undated_clips"]:
+        frac = report["undated_clips"] / max(n, 1)
+        warns.append(f"{report['undated_clips']} clip(s) ({frac:.0%}) have no date in the path "
+                     f"and will collapse into a single '{UNDATED}' group — put a date in the "
+                     f"file or folder name")
+    return warns
+
+
+def preflight_failures(report: dict, min_per_class: int, split_by: str = "clip") -> List[str]:
     """Everything that should stop a training run, as human-readable lines."""
     fails = []
     if report["files"] == 0:
@@ -203,11 +247,20 @@ def preflight_failures(report: dict, min_per_class: int) -> List[str]:
                      + "  (use --alias <folder>=<class>, or rename the folder)")
     if report["unreadable_files"]:
         fails.append(f"{len(report['unreadable_files'])} unreadable file(s)")
+    if split_by == "site_day":
+        groups = [k for k in report["groups"] if not k.endswith("|" + UNDATED)]
+        if len(groups) < 3:
+            fails.append(f"--split-by site_day needs at least 3 dated (site, day) groups to "
+                         f"hold out a day; found {len(groups)}")
+        if report["undated_clips"] == report["files"] and report["files"]:
+            fails.append("--split-by site_day needs dates in the file or folder names; "
+                         "none of the clips has one")
     return fails
 
 
 def build_manifest(root: Path, out: Path, dataset: str, val_frac: float, test_frac: float,
-                   seed: int, aliases: Dict[str, str] | None) -> dict:
+                   seed: int, aliases: Dict[str, str] | None,
+                   split_by: str = "clip") -> dict:
     """Write the manifest CSV + report using prepare_manifest's own split logic."""
     pm = _prepare_manifest_module()
     aliases = {k.lower(): v for k, v in (aliases or {}).items()}
@@ -223,7 +276,13 @@ def build_manifest(root: Path, out: Path, dataset: str, val_frac: float, test_fr
         rows.append({"path": str(path).replace("\\", "/"), "labels": "|".join(mapped),
                      "dataset": dataset})
 
-    pm.split_rows(rows, val_frac, test_frac, seed)
+    groups = {}
+    if split_by == "site_day":
+        groups = pm.split_rows_by_group(
+            rows, val_frac, test_frac, seed,
+            key_fn=lambda r: pm.infer_site_day(Path(r["path"]), root))
+    else:
+        pm.split_rows(rows, val_frac, test_frac, seed)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=["path", "labels", "split", "dataset"])
@@ -234,6 +293,9 @@ def build_manifest(root: Path, out: Path, dataset: str, val_frac: float, test_fr
         "source": str(root), "mode": "folders", "dataset": dataset,
         "clips_in": len(items), "clips_kept": len(rows),
         "splits": dict(Counter(r["split"] for r in rows)),
+        "split_by": split_by,
+        "groups": {"|".join(k): v for k, v in sorted(groups.items())},
+        "per_class_split": pm.per_class_split(rows),
         "per_class": dict(stats),
         "unmapped_labels": dict(unmapped.most_common(25)),
         "missing_classes": [c for c in CLASS_NAMES if c not in stats],
@@ -301,6 +363,10 @@ def print_audit(report: dict, min_per_class: int) -> None:
     if report["unmapped_folders"]:
         print("\n  unmapped folders: " + ", ".join(
             f"{k} ({n})" for k, n in report["unmapped_folders"].items()))
+    if report.get("groups"):
+        dated = sum(1 for k in report["groups"] if not k.endswith("|" + UNDATED))
+        print(f"\n  recording groups: {len(report['groups'])} (site, day) pair(s), "
+              f"{dated} dated, {report['undated_clips']} undated clip(s)")
 
 
 def main() -> None:
@@ -320,6 +386,9 @@ def main() -> None:
     ap.add_argument("--val-frac", type=float, default=0.15)
     ap.add_argument("--test-frac", type=float, default=0.15)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--split-by", choices=["clip", "site_day"], default="clip",
+                    help="clip: stratified shuffle; site_day: whole (site, day) groups so no "
+                         "night or plot straddles train/test (recommended for field data)")
     ap.add_argument("--min-per-class", type=int, default=20,
                     help="preflight floor for pest classes (default 20)")
     ap.add_argument("--allow-gaps", action="store_true",
@@ -359,9 +428,12 @@ def main() -> None:
 
     report = audit(root, aliases)
     print_audit(report, args.min_per_class)
-    fails = preflight_failures(report, args.min_per_class)
-    report["preflight"] = {"min_per_class": args.min_per_class, "failures": fails,
-                           "passed": not fails}
+    fails = preflight_failures(report, args.min_per_class, args.split_by)
+    warns = preflight_warnings(report, args.split_by)
+    report["preflight"] = {"min_per_class": args.min_per_class, "split_by": args.split_by,
+                           "failures": fails, "warnings": warns, "passed": not fails}
+    for w in warns:
+        print(f"\n[preflight] warning: {w}")
     if not args.dry_run:
         audit_path = ROOT / "results" / f"{name}_preflight.json"
         audit_path.parent.mkdir(parents=True, exist_ok=True)
@@ -374,6 +446,9 @@ def main() -> None:
             f"python -m mlinzi.evaluate --run runs/{name}"]
     if not args.no_export:
         plan.append(f"python -m mlinzi.export --run runs/{name} --out deploy/")
+    print(f"\n[split] {args.split_by}" + (
+        "  (whole (site, day) groups held out)" if args.split_by == "site_day" else
+        "  (stratified by clip: fine for public corpora, not for field claims)"))
 
     if fails:
         print("\n[preflight] FAILED:")
@@ -395,9 +470,17 @@ def main() -> None:
         return
 
     mreport = build_manifest(root, manifest_out, name, args.val_frac, args.test_frac,
-                             args.seed, aliases)
+                             args.seed, aliases, args.split_by)
     print(f"\n[manifest] {manifest_out.relative_to(ROOT)}  clips={mreport['clips_kept']} "
-          f"splits={mreport['splits']}")
+          f"splits={mreport['splits']}  split_by={args.split_by}")
+    if args.split_by == "site_day":
+        print("  groups: " + ", ".join(f"{k}->{v}" for k, v in sorted(mreport["groups"].items())))
+        empty = [f"{c}.{s}" for c, row in mreport["per_class_split"].items()
+                 for s in ("train", "val", "test") if row[s] == 0]
+        if empty:
+            print(f"  WARNING: class/split cells with no clips: {', '.join(empty)}\n"
+                  f"  holding out whole nights means a rare class can miss a split; add more"
+                  f" days for it, or accept and report the gap")
     if mreport["unmapped_labels"]:
         print(f"  dropped unmapped: {mreport['unmapped_labels']}")
     final_manifest = manifest_out

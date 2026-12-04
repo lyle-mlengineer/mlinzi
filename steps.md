@@ -76,6 +76,10 @@ to check it. Status: `[x]` done in v0.1, `[ ]` open.
       (`--check` fails if the docs drift from the artefacts)
 - [x] `steps.md`, `progress.md`
 
+- [x] Site/day grouped splits (`--split-by site_day`, in `prepare_manifest.py`
+      and `run_site.py`): whole `(site, day)` groups held out, so no night or
+      plot straddles train/test; the report prints group placement and a
+      per-class x split table;
 - [x] One-command site path (`scripts/run_site.py`): folder-per-label layout,
       coverage/gap preflight that blocks training below `--min-per-class`, alias
       mapping, optional fusion with public manifests, then train → eval → export;

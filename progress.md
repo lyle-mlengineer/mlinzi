@@ -20,7 +20,8 @@ Last full run: `logs/smoke_full.log` (exit 0), <!-- TEST_COUNT:START -->42<!-- T
 | 2 | Log-mel front-end (in-repo HTK filterbank) | done, tested |
 | 3 | MlinziNet + presets + EMA + KD/ASL losses | done, tested |
 | 4 | Manifests, splits, synthesiser | done; **real corpora not downloaded** |
-| — | Site-data path: scaffold → preflight → manifest → train → export | done (`scripts/run_site.py`, 9 tests) |
+| — | Site-data path: scaffold → preflight → manifest → train → export | done (`scripts/run_site.py`) |
+| — | Site/day grouped splits (`--split-by site_day`) | done (16 split tests) |
 | 5 | Training loop, operating-point evaluation, calibration | done |
 | 6 | Closed-loop policy + night simulator | done, tested |
 | 7 | TorchScript / int8 export, latency + RTF report | done; **ONNX skipped** (no `onnxscript`) |
@@ -75,6 +76,13 @@ Verified end to end:
 
 ## Known deviations and honest caveats
 
+0. **Grouped splits can leave a class out of test.** With `--split-by site_day`
+   a whole night goes to one side, so a class recorded on two nights can end up
+   absent from test; the build prints `WARNING: class/split cells with no clips`
+   and records the empty cells in the manifest report. That is the honest
+   failure mode — the alternative (split by clip) inflates mAP by letting two
+   crops of the same call sit on both sides.
+
 1. **The distillation gain is negative on this corpus** (−0.030 mAP). The
    synthetic teacher (`mlinzi_m`, 12 epochs) is itself weaker than its student,
    so there is nothing to transfer. The pipeline is correct; the story about KD
@@ -98,6 +106,7 @@ python scripts/predict.py clip.wav        # wav -> per-class probabilities + SNR
 python scripts/run_site.py --scaffold     # site layout data/raw/site_2025/<class>/ + protocol
 python scripts/run_site.py --dry-run      # coverage/gap preflight, prints the plan
 python scripts/run_site.py                # preflight gate -> train -> evaluate -> export
+python scripts/run_site.py --split-by site_day   # whole (site, day) groups held out
 python scripts/fill_docs.py --check       # CI guard: fails if docs drift from artefacts
 python scripts/make_slides.py             # slides/mlinzi_deck.pptx from the same artefacts
 ```
