@@ -127,6 +127,16 @@ def deploy_table(deploy: dict) -> str:
     return "\n".join(rows)
 
 
+def test_count() -> str:
+    """Number of collected tests, so the docs cannot claim a stale count."""
+    import re as _re
+
+    n = 0
+    for f in sorted((ROOT / "tests").glob("test_*.py")):
+        n += len(_re.findall(r"^\s*def test_", f.read_text(encoding="utf-8"), _re.M))
+    return str(n)
+
+
 def abstract_numbers(report: dict) -> str:
     sim = report["policy_sim"]
     s = _summary("mlinzi_s_distill")
@@ -169,6 +179,8 @@ def render(name: str, report: dict, sim: dict, deploy: dict, prefix: str) -> str
         return deploy_table(deploy)
     if name == "ABSTRACT_NUMBERS":
         return abstract_numbers(report)
+    if name == "TEST_COUNT":
+        return test_count()
     if name == "FIGURES":
         return figure_block(prefix, report["figures"])
     if name in FIGURES:
@@ -196,6 +208,8 @@ FIGURES = {
 
 
 BLOCK = re.compile(r"(<!-- (?P<name>[A-Z_]+):START -->\n)(.*?)(<!-- (?P=name):END -->)", re.S)
+# inline form, used inside a sentence: <!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END -->
+INLINE = re.compile(r"<!-- (?P<name>[A-Z_]+):START -->.*?<!-- (?P=name):END -->")
 
 # prefix to prepend to artifact paths so links resolve from each document's folder
 TARGETS = {
@@ -228,6 +242,15 @@ def main() -> None:
             return f"{m.group(1)}{body}\n{m.group(4)}"
 
         new = BLOCK.sub(sub, text)
+
+        def sub_inline(m: re.Match) -> str:
+            name = m.group("name")
+            if name != "TEST_COUNT":
+                return m.group(0)
+            found.add(name)
+            return f"<!-- {name}:START -->{render(name, report, sim, deploy, prefix)}<!-- {name}:END -->"
+
+        new = INLINE.sub(sub_inline, new)
         if new != text:
             stale.append(f"{rel}: {', '.join(sorted(found))}")
             if not args.check:

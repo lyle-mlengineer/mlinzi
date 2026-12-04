@@ -482,7 +482,8 @@ python scripts/fill_docs.py          # write results/*.json into README.md and t
 python scripts/fill_docs.py --check  # fail if a document drifts from the artefacts
 python scripts/demo_stream.py        # streaming night: scores -> policy -> verifications
 python scripts/make_slides.py        # slides/mlinzi_deck.pptx from the same artefacts
-python -m pytest tests -q            # 38 unit/integration tests
+python scripts/predict.py clip.wav   # score a file: 14 pest probabilities + SNR bin
+python -m pytest tests -q            # <!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END --> unit/integration tests
 ```
 
 Artefacts: `runs/<name>/{config.yaml,metrics.jsonl,results.json,best.pt,test_predictions.npz}`,

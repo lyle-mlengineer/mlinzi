@@ -231,3 +231,4 @@ data/manifests/
 *.pt
 *.onnx
 ~$*.pptx
+tmp_demo/

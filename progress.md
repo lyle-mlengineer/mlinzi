@@ -7,7 +7,7 @@ synthetic corpus** (`src/mlinzi/synth.py`) and then written into
 `README.md`/`paper/` by `python scripts/fill_docs.py`. None of it is field
 accuracy.
 
-Last full run: `logs/smoke_full.log` (exit 0), 38/38 tests passing.
+Last full run: `logs/smoke_full.log` (exit 0), <!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END -->/42 tests passing.
 
 ---
 
@@ -16,7 +16,7 @@ Last full run: `logs/smoke_full.log` (exit 0), 38/38 tests passing.
 | # | Step | State |
 |---|---|---|
 | 0 | Scope, taxonomy, deterrence bank | done (`src/mlinzi/labels.py`) |
-| 1 | Repository skeleton, configs, scripts, tests | done (38 tests) |
+| 1 | Repository skeleton, configs, scripts, tests | done (<!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END --> tests) |
 | 2 | Log-mel front-end (in-repo HTK filterbank) | done, tested |
 | 3 | MlinziNet + presets + EMA + KD/ASL losses | done, tested |
 | 4 | Manifests, splits, synthesiser | done; **real corpora not downloaded** |
@@ -86,9 +86,10 @@ Verified end to end:
 ## Reproduce / refresh everything
 
 ```bash
-python -m pytest tests -q                 # 38 tests
+python -m pytest tests -q                 # <!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END --> tests
 python scripts/run_smoke.py > logs/smoke_full.log 2>&1   # train → distill → ablation → eval → export → sim → figures
 python scripts/fill_docs.py               # write results into README.md and paper/
+python scripts/predict.py clip.wav        # wav -> per-class probabilities + SNR bin
 python scripts/fill_docs.py --check       # CI guard: fails if docs drift from artefacts
 python scripts/make_slides.py             # slides/mlinzi_deck.pptx from the same artefacts
 ```

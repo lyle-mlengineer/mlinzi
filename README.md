@@ -9,7 +9,7 @@ worked** and updates what it plays next.
 > `mlinzi` — Swahili for *guardian*.
 >
 > **Status: v0.1, pipeline-verification release.** The detector, policy, export
-> path and evaluation battery are complete and tested (38 tests). Every number in
+> path and evaluation battery are complete and tested (<!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END --> tests). Every number in
 > this README is produced by `scripts/run_smoke.py` on a **bundled synthetic
 > corpus** — it verifies that the pipeline learns and measures correctly, *not*
 > field accuracy. `paper/mlinzi_paper.md` §7 defines the field study that
@@ -42,7 +42,7 @@ mic ── log-mel ── MlinziNet (14 sigmoids + SNR) ── policy ── spe
 | deterrence bank | 8 pests → ordered stimulus ladders with behavioural evidence, priors and habituation rates (`src/mlinzi/labels.py`) |
 | policy | confirmation, cooldown, SNR gate, quiet hours, rate caps, tier ladder, LRU scheduling, verification bookkeeping (`src/mlinzi/policy.py`) |
 | simulator | night-scale raiding-group model with habituation + return dynamics, open-loop vs closed-loop ablation (`src/mlinzi/sim.py`) |
-| tooling | manifest builder for ESC-50/FSD50K/folder/CSV corpora, training with knowledge distillation, operating-point evaluation, int8 export with latency/RTF report |
+| tooling | manifest builder for ESC-50/FSD50K/folder/CSV corpora, training with knowledge distillation, operating-point evaluation, `predict.py` (wav → per-class probabilities + SNR bin, table or JSON), int8 export with latency/RTF report |
 | docs | [`docs/architecture.md`](docs/architecture.md), [`docs/datasets.md`](docs/datasets.md), [`docs/deployment.md`](docs/deployment.md), [`paper/mlinzi_paper.md`](paper/mlinzi_paper.md), [`steps.md`](steps.md), [`progress.md`](progress.md) |
 
 ## Quickstart
@@ -50,13 +50,14 @@ mic ── log-mel ── MlinziNet (14 sigmoids + SNR) ── policy ── spe
 ```bash
 pip install -r requirements.txt          # torch, numpy, soundfile, pyyaml, matplotlib
 
-python -m pytest tests -q                # 38 tests, ~20 s on a laptop
+python -m pytest tests -q                # <!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END --> tests, ~20 s on a laptop
 python scripts/run_smoke.py              # teacher → distilled student → ablation
                                          # → eval → int8 export → policy sim → figures
 python scripts/run_policy_sim.py         # just the closed-loop experiment
 python scripts/fill_docs.py              # write results/*.json into README + paper
 python scripts/fill_docs.py --check      # CI guard: fail if docs drift from artefacts
 python scripts/demo_stream.py            # streaming night: detections → policy → verifications
+python scripts/predict.py clip.wav       # score a wav: 14 pest probs + SNR bin
 python scripts/make_slides.py            # slides/mlinzi_deck.pptx from the same artefacts
 ```
 

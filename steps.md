@@ -19,7 +19,7 @@ to check it. Status: `[x]` done in v0.1, `[ ]` open.
 - [x] `configs/` YAML for teacher, distilled student, scratch ablation, real-data
       run, deployment policy
 - [x] `scripts/` (prepare_manifest, run_smoke, run_policy_sim, make_slides)
-- [x] `tests/` (38 tests) and `requirements.txt`
+- [x] `tests/` (<!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END --> tests) and `requirements.txt`
 
 ## 2. Audio front-end
 
