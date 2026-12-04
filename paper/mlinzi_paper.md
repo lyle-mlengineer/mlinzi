@@ -483,7 +483,9 @@ python scripts/fill_docs.py --check  # fail if a document drifts from the artefa
 python scripts/demo_stream.py        # streaming night: scores -> policy -> verifications
 python scripts/make_slides.py        # slides/mlinzi_deck.pptx from the same artefacts
 python scripts/predict.py clip.wav   # score a file: 14 pest probabilities + SNR bin
-python -m pytest tests -q            # <!-- TEST_COUNT:START -->42<!-- TEST_COUNT:END --> unit/integration tests
+python scripts/run_site.py --dry-run # site corpus preflight: coverage, gaps, plan
+python scripts/run_site.py           # site corpus -> manifest -> train -> evaluate -> export
+python -m pytest tests -q            # <!-- TEST_COUNT:START -->51<!-- TEST_COUNT:END --> unit/integration tests
 ```
 
 Artefacts: `runs/<name>/{config.yaml,metrics.jsonl,results.json,best.pt,test_predictions.npz}`,

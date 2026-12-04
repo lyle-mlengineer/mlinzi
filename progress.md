@@ -20,6 +20,7 @@ Last full run: `logs/smoke_full.log` (exit 0), <!-- TEST_COUNT:START -->42<!-- T
 | 2 | Log-mel front-end (in-repo HTK filterbank) | done, tested |
 | 3 | MlinziNet + presets + EMA + KD/ASL losses | done, tested |
 | 4 | Manifests, splits, synthesiser | done; **real corpora not downloaded** |
+| — | Site-data path: scaffold → preflight → manifest → train → export | done (`scripts/run_site.py`, 9 tests) |
 | 5 | Training loop, operating-point evaluation, calibration | done |
 | 6 | Closed-loop policy + night simulator | done, tested |
 | 7 | TorchScript / int8 export, latency + RTF report | done; **ONNX skipped** (no `onnxscript`) |
@@ -53,6 +54,10 @@ Closed-loop simulation, 20 seeds × 8 h nights:
 ## What this verifies, and what it does not
 
 Verified end to end:
+
+* the site ingestion path refuses to train on a corpus that cannot support its
+  claims (thin/empty pest classes, folders that map to no class, unreadable
+  files) — `scripts/run_site.py`, preflight exit code 2, covered by tests;
 
 * the front-end, model, losses and optimizer actually learn (loss falls, mAP
   rises across epochs — `assets/fig_training_curves.png`);
@@ -90,13 +95,18 @@ python -m pytest tests -q                 # <!-- TEST_COUNT:START -->42<!-- TEST
 python scripts/run_smoke.py > logs/smoke_full.log 2>&1   # train → distill → ablation → eval → export → sim → figures
 python scripts/fill_docs.py               # write results into README.md and paper/
 python scripts/predict.py clip.wav        # wav -> per-class probabilities + SNR bin
+python scripts/run_site.py --scaffold     # site layout data/raw/site_2025/<class>/ + protocol
+python scripts/run_site.py --dry-run      # coverage/gap preflight, prints the plan
+python scripts/run_site.py                # preflight gate -> train -> evaluate -> export
 python scripts/fill_docs.py --check       # CI guard: fails if docs drift from artefacts
 python scripts/make_slides.py             # slides/mlinzi_deck.pptx from the same artefacts
 ```
 
 ## Next (from `steps.md` §9)
 
-1. 300–500 site-matched primate calls + 10 h of site negatives.
+1. 300–500 site-matched primate calls + 10 h of site negatives — the ingestion
+   path for these is now one command (`scripts/run_site.py`); the preflight will
+   refuse to train until every pest class clears `--min-per-class`.
 2. Train with an AudioSet/Perch-class teacher (licence review first) and re-check
    the KD ablation — this is the measurement that can flip caveat 1.
 3. Site-held-out evaluation: mAP, per-class AP, false triggers per hour, ECE.

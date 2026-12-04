@@ -232,3 +232,4 @@ data/manifests/
 *.onnx
 ~$*.pptx
 tmp_demo/
+configs/_site/

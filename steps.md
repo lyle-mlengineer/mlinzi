@@ -76,6 +76,10 @@ to check it. Status: `[x]` done in v0.1, `[ ]` open.
       (`--check` fails if the docs drift from the artefacts)
 - [x] `steps.md`, `progress.md`
 
+- [x] One-command site path (`scripts/run_site.py`): folder-per-label layout,
+      coverage/gap preflight that blocks training below `--min-per-class`, alias
+      mapping, optional fusion with public manifests, then train → eval → export;
+
 ## 9. Next (field release)
 
 - [ ] Site recordings: 300–500 primate calls + 10 h of site negatives
